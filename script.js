@@ -18,10 +18,34 @@
     if (reduceMotion.matches) return;
 
     if (video.getAttribute('src') !== src) {
+      // iPhones only autoplay video they are sure is muted and inline,
+      // so set these directly before loading the file.
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
+      video.setAttribute('muted', '');
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
       video.src = src;
-      var p = video.play();
-      if (p && p.catch) p.catch(function () {});
+      video.load();
+      tryPlay();
     }
+  }
+
+  function tryPlay() {
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  // If the phone still blocked autoplay, start the video on the first
+  // tap or scroll, and again whenever the visitor comes back to the tab.
+  if (video) {
+    ['touchstart', 'click', 'scroll'].forEach(function (evt) {
+      window.addEventListener(evt, function () { if (video.paused) tryPlay(); }, { passive: true });
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && video.paused) tryPlay();
+    });
   }
 
   /* ---------- 2. fit the logo on phones ---------- */
