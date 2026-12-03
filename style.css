@@ -36,7 +36,7 @@ a:focus-visible { text-decoration: underline; text-underline-offset: 0.12em; }
   z-index: -1;
   background: #000;
   pointer-events: none;
-  opacity: 0.5;          /* video at 50% (darker) at all times */
+  opacity: 1;          /* video at 50% (darker) at all times */
 }
 
 /* 10% black layer over the background video */
@@ -111,9 +111,11 @@ body::after {
   line-height: 1.05;
   margin-bottom: 0.3em;
 }
-.page .artists { margin-bottom: 1.6em; }
 .page p { margin-bottom: 1em; max-width: 36em; }
-.page .details { margin: 1.6em 0; line-height: 0.88}
+/* artists, date, time and address: every line the same size and evenly spaced */
+.page .artists,
+.page .details,
+.page .details p { margin: 0; line-height: 1.15; }
 
 /* ---------- mobile ---------- */
 @media (max-width: 767px) {
@@ -139,4 +141,19 @@ body::after {
     font-size: 18px;
   }
   .page h2 { font-size: 32px; }
+}
+
+/* Still image behind the video: shows whenever the video can't load or play */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: url("media/poster-desktop.jpg") center / cover no-repeat;
+  opacity: 0.5;          /* matches the video's 50% */
+}
+.bg-video { background: transparent; }   /* let the still show through until the video plays */
+
+@media (max-width: 767px) {
+  body::before { background-image: url("media/poster-mobile.jpg"); }
 }
